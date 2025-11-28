@@ -1,0 +1,33 @@
+const express = require("express");
+const cors = require("cors");
+const { PrismaClient } = require("@prisma/client");
+require("dotenv").config();
+
+const app = express();
+const prisma = new PrismaClient();
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Endpoint di test base
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", message: "Secret Santa API attiva ✅" });
+});
+
+// Endpoint di test con il DB (facoltativo ma utile)
+app.get("/debug/groups", async (req, res) => {
+  try {
+    const groups = await prisma.group.findMany();
+    res.json(groups);
+  } catch (err) {
+    console.error("Errore /debug/groups:", err);
+    res.status(500).json({ error: "Errore interno" });
+  }
+});
+
+const PORT = process.env.PORT || 3001;
+
+app.listen(PORT, () => {
+  console.log(`Server avviato su http://localhost:${PORT}`);
+});
